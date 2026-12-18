@@ -21,6 +21,8 @@ import { EmptyState } from '../components/EmptyState';
 
 export function ProtocolsPage() {
   const filteredFlows = useFilteredFlows();
+  const filters = useNetflowStore((s) => s.filters);
+  const setFilter = useNetflowStore((s) => s.setFilter);
   const theme = useNetflowStore((s) => s.theme);
 
   const protocols = useMemo(() => computeProtocols(filteredFlows), [filteredFlows]);
@@ -118,7 +120,12 @@ export function ProtocolsPage() {
           {/* Protocols Breakdown Table */}
           <section aria-label="Protocol breakdown" className="flex flex-col gap-gutter-sm">
             <div className="flex items-baseline justify-between">
-              <h2 className="font-headline text-headline-md">Protocol breakdown</h2>
+              <div>
+                <h2 className="font-headline text-headline-md">Protocol breakdown</h2>
+                <p className="font-body text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  Click any protocol row to toggle global protocol filtering
+                </p>
+              </div>
               <span className="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
                 {protocols.length} protocols observed
               </span>
@@ -140,7 +147,12 @@ export function ProtocolsPage() {
                   {protocols.map((p, idx) => (
                     <tr
                       key={p.protocol}
-                      className="hover:bg-light-surface-secondary/50 dark:hover:bg-dark-surface-secondary/50 transition-colors duration-state-change"
+                      onClick={() => setFilter('protocol', filters.protocol === p.protocol ? 'All' : p.protocol)}
+                      className={`cursor-pointer transition-colors duration-state-change ${
+                        filters.protocol === p.protocol
+                          ? 'bg-light-surface-secondary dark:bg-dark-surface-secondary'
+                          : 'hover:bg-light-surface-secondary/50 dark:hover:bg-dark-surface-secondary/50'
+                      }`}
                     >
                       <td className="px-gutter-md py-gutter-sm font-mono text-mono-md font-medium">
                         <span className="inline-flex items-center gap-gutter-xs">

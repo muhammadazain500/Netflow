@@ -76,37 +76,57 @@ export function ReportsPage() {
               <button
                 type="button"
                 onClick={() => downloadCsv(`${prefix}_hosts.csv`, hostsToCsv(hosts, hostLabels))}
-                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary font-label text-label-md cursor-pointer"
+                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary text-left cursor-pointer transition-colors"
               >
-                <span>Hosts ({formatInt(hosts.length)})</span>
-                <Download className="w-4 h-4" />
+                <div className="flex flex-col">
+                  <span className="font-label text-label-md">Hosts CSV</span>
+                  <span className="font-mono text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+                    {formatInt(hosts.length)} host summaries
+                  </span>
+                </div>
+                <Download className="w-4 h-4 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => downloadCsv(`${prefix}_protocols.csv`, protocolsToCsv(protocols))}
-                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary font-label text-label-md cursor-pointer"
+                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary text-left cursor-pointer transition-colors"
               >
-                <span>Protocols ({formatInt(protocols.length)})</span>
-                <Download className="w-4 h-4" />
+                <div className="flex flex-col">
+                  <span className="font-label text-label-md">Protocols CSV</span>
+                  <span className="font-mono text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+                    {formatInt(protocols.length)} protocol groups
+                  </span>
+                </div>
+                <Download className="w-4 h-4 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => downloadCsv(`${prefix}_filtered_flows.csv`, flowsToCsv(filteredFlows))}
-                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary font-label text-label-md cursor-pointer"
+                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary text-left cursor-pointer transition-colors"
               >
-                <span>Filtered Flows ({formatInt(filteredFlows.length)})</span>
-                <Download className="w-4 h-4" />
+                <div className="flex flex-col">
+                  <span className="font-label text-label-md">Filtered Flows CSV</span>
+                  <span className="font-mono text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+                    {formatInt(filteredFlows.length)} directional flows
+                  </span>
+                </div>
+                <Download className="w-4 h-4 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => downloadCsv(`${prefix}_time_bins.csv`, timeBinsToCsv(timeBins))}
-                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary font-label text-label-md cursor-pointer"
+                className="flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 hover:border-light-primary dark:hover:border-dark-primary text-left cursor-pointer transition-colors"
               >
-                <span>Time Bins ({formatInt(timeBins.length)})</span>
-                <Download className="w-4 h-4" />
+                <div className="flex flex-col">
+                  <span className="font-label text-label-md">Time Bins CSV</span>
+                  <span className="font-mono text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+                    {formatInt(timeBins.length)} throughput bins
+                  </span>
+                </div>
+                <Download className="w-4 h-4 shrink-0" />
               </button>
             </div>
           </section>

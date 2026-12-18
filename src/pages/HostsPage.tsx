@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, Search, X, Pencil, Check } from 'lucide-react';
+import { ArrowUpDown, Search, X, Pencil, Check, Filter } from 'lucide-react';
 import { useNetflowStore, useFilteredFlows } from '../store/useNetflowStore';
 import { computeHosts, type HostSummary } from '../engine/analytics';
 import {
@@ -16,10 +16,12 @@ type SortField = 'ip' | 'sentBytes' | 'recvBytes' | 'totalBytes' | 'flows' | 'to
 export function HostsPage() {
   const filteredFlows = useFilteredFlows();
   const filters = useNetflowStore((s) => s.filters);
+  const setFilter = useNetflowStore((s) => s.setFilter);
   const hostLabels = useNetflowStore((s) => s.hostLabels);
   const setHostLabel = useNetflowStore((s) => s.setHostLabel);
 
   const [query, setQuery] = useState('');
+  const [hostScope, setHostScope] = useState<'all' | 'internal' | 'external'>('all');
   const [sortField, setSortField] = useState<SortField>('totalBytes');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [selectedIp, setSelectedIp] = useState<string | null>(null);
@@ -30,12 +32,16 @@ export function HostsPage() {
 
   const visibleHosts = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const scoped =
+      hostScope === 'all'
+        ? hosts
+        : hosts.filter((h) => (hostScope === 'internal' ? h.internal : !h.internal));
     const list = q
-      ? hosts.filter((h) => {
+      ? scoped.filter((h) => {
           const label = (hostLabels[h.ip] ?? '').toLowerCase();
           return h.ip.toLowerCase().includes(q) || label.includes(q) || h.topProtocol.toLowerCase().includes(q);
         })
-      : hosts;
+      : scoped;
 
     return list.slice().sort((a, b) => {
       const dir = sortDir === 'asc' ? 1 : -1;
@@ -44,7 +50,7 @@ export function HostsPage() {
       }
       return (a[sortField] - b[sortField]) * dir;
     });
-  }, [hosts, query, hostLabels, sortField, sortDir]);
+  }, [hosts, hostScope, query, hostLabels, sortField, sortDir]);
 
   const selectedHost: HostSummary | null = useMemo(
     () => (selectedIp ? hosts.find((h) => h.ip === selectedIp) ?? null : null),
@@ -82,15 +88,37 @@ export function HostsPage() {
               Click any host row to inspect protocol split and top peers. Edit friendly names inline.
             </p>
           </div>
-          <div className="relative w-72">
-            <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-muted dark:text-dark-on-surface-muted" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search IP, friendly name, protocol..."
-              className="w-full pl-8 pr-gutter-sm py-gutter-xs rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface font-body text-body-md focus:outline-none focus:border-light-primary dark:focus:border-dark-primary"
-            />
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            <div
+              className="inline-flex items-center rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary p-0.5"
+              role="group"
+              aria-label="Filter hosts by scope"
+            >
+              {(['all', 'internal', 'external'] as const).map((sc) => (
+                <button
+                  key={sc}
+                  type="button"
+                  onClick={() => setHostScope(sc)}
+                  className={`px-gutter-sm py-1 rounded-sm font-label text-label-sm capitalize cursor-pointer transition-colors ${
+                    hostScope === sc
+                      ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                      : 'text-light-on-surface dark:text-dark-on-surface'
+                  }`}
+                >
+                  {sc}
+                </button>
+              ))}
+            </div>
+            <div className="relative w-64">
+              <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-muted dark:text-dark-on-surface-muted" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search IP, label, protocol..."
+                className="w-full pl-8 pr-gutter-sm py-gutter-xs rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface font-body text-body-md focus:outline-none focus:border-light-primary dark:focus:border-dark-primary"
+              />
+            </div>
           </div>
         </div>
 
@@ -281,6 +309,32 @@ export function HostsPage() {
               <span className="font-mono text-mono-md tabular-nums">{formatBytes(selectedHost.recvBytes)}</span>
             </div>
           </div>
+
+          {/* Sent vs Received Balance Bar */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between font-mono text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+              <span>Sent {formatPercent(selectedHost.totalBytes > 0 ? (selectedHost.sentBytes / selectedHost.totalBytes) * 100 : 0)}</span>
+              <span>Recv {formatPercent(selectedHost.totalBytes > 0 ? (selectedHost.recvBytes / selectedHost.totalBytes) * 100 : 0)}</span>
+            </div>
+            <div className="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden flex">
+              <div
+                className="h-full bg-chart-3"
+                style={{ width: `${selectedHost.totalBytes > 0 ? (selectedHost.sentBytes / selectedHost.totalBytes) * 100 : 50}%` }}
+              />
+              <div className="h-full bg-chart-2 flex-1" />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setFilter('ip', filters.ip === selectedHost.ip ? '' : selectedHost.ip)}
+            className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm cursor-pointer transition-colors"
+          >
+            <Filter className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>
+              {filters.ip === selectedHost.ip ? 'Clear global IP filter' : 'Filter dashboard by this IP'}
+            </span>
+          </button>
 
           {/* Protocol split */}
           <div className="flex flex-col gap-gutter-sm">

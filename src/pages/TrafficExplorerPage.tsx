@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { ArrowUpDown, ChevronLeft, ChevronRight, Search, X, Filter } from 'lucide-react';
 import { useNetflowStore, useFilteredFlows } from '../store/useNetflowStore';
 import { avgPacketSize, rateMbps } from '../engine/analytics';
+import { isInternal, parseCidrList } from '../engine/ip';
 import type { Flow } from '../engine/types';
 import {
   formatBytes,
@@ -18,7 +19,10 @@ const PAGE_SIZE = 25;
 
 export function TrafficExplorerPage() {
   const filteredFlows = useFilteredFlows();
+  const filters = useNetflowStore((s) => s.filters);
+  const setFilter = useNetflowStore((s) => s.setFilter);
   const hostLabels = useNetflowStore((s) => s.hostLabels);
+  const internalCidrs = useMemo(() => parseCidrList(filters.subnet), [filters.subnet]);
 
   const [query, setQuery] = useState('');
   const [sortField, setSortField] = useState<SortField>('bytes');
@@ -325,6 +329,13 @@ export function TrafficExplorerPage() {
 
           <div className="flex flex-col gap-gutter-xs font-mono text-mono-sm border-t border-light-border dark:border-dark-border pt-gutter-sm">
             <div className="flex justify-between gap-2">
+              <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Direction</span>
+              <span>
+                {isInternal(selectedFlow.srcIp, internalCidrs) ? 'INT' : 'EXT'} -&gt;{' '}
+                {isInternal(selectedFlow.dstIp, internalCidrs) ? 'INT' : 'EXT'}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
               <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Start</span>
               <span className="tabular-nums">{formatIsoUtc(selectedFlow.start)}</span>
             </div>
@@ -336,6 +347,25 @@ export function TrafficExplorerPage() {
               <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Duration</span>
               <span className="tabular-nums">{formatDuration(selectedFlow.duration)}</span>
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-gutter-xs pt-1">
+            <button
+              type="button"
+              onClick={() => setFilter('ip', selectedFlow.srcIp)}
+              className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm cursor-pointer"
+            >
+              <Filter className="w-3 h-3" />
+              <span>Filter Src</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('ip', selectedFlow.dstIp)}
+              className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm cursor-pointer"
+            >
+              <Filter className="w-3 h-3" />
+              <span>Filter Dst</span>
+            </button>
           </div>
         </aside>
       )}

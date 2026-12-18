@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
-import { Info } from 'lucide-react';
+import { Info, ZoomIn, ZoomOut, Maximize2, Filter } from 'lucide-react';
 import { useNetflowStore, useFilteredFlows } from '../store/useNetflowStore';
 import { computeGraph, computeHosts, type GraphEdge } from '../engine/analytics';
 import {
@@ -22,6 +22,7 @@ type Selection =
 export function CommunicationMapPage() {
   const filteredFlows = useFilteredFlows();
   const filters = useNetflowStore((s) => s.filters);
+  const setFilter = useNetflowStore((s) => s.setFilter);
   const hostLabels = useNetflowStore((s) => s.hostLabels);
   const setHostLabel = useNetflowStore((s) => s.setHostLabel);
   const theme = useNetflowStore((s) => s.theme);
@@ -232,7 +233,47 @@ export function CommunicationMapPage() {
               </div>
             </div>
 
-            <div ref={containerRef} className="w-full flex-1 min-h-[450px]" />
+            <div className="relative flex-1 min-h-[450px]">
+              <div ref={containerRef} className="w-full h-full min-h-[450px]" />
+              <div
+                aria-label="Graph viewport controls"
+                className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 p-1 rounded border border-light-border dark:border-dark-border bg-light-surface/95 dark:bg-dark-surface/95 shadow-xs"
+              >
+                <button
+                  type="button"
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                  onClick={() => {
+                    const cy = cyRef.current;
+                    if (cy) cy.zoom({ level: Math.min(2.5, cy.zoom() * 1.25), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+                  }}
+                  className="p-1.5 rounded hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary cursor-pointer"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                  onClick={() => {
+                    const cy = cyRef.current;
+                    if (cy) cy.zoom({ level: Math.max(0.35, cy.zoom() * 0.8), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+                  }}
+                  className="p-1.5 rounded hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary cursor-pointer"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  title="Fit graph to view"
+                  aria-label="Fit graph to view"
+                  onClick={() => cyRef.current?.fit(undefined, 36)}
+                  className="p-1.5 rounded hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
 
             <div className="flex items-center justify-between pt-gutter-sm border-t border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
               <span>
@@ -290,6 +331,15 @@ export function CommunicationMapPage() {
                 <span className="font-mono text-mono-md tabular-nums">{formatBytes(selectedHost.recvBytes)}</span>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setFilter('ip', filters.ip === selectedHost.ip ? '' : selectedHost.ip)}
+              className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm cursor-pointer transition-colors"
+            >
+              <Filter className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{filters.ip === selectedHost.ip ? 'Clear global IP filter' : 'Filter dashboard by host'}</span>
+            </button>
 
             <div className="flex flex-col gap-gutter-sm">
               <h3 className="font-headline text-headline-sm">Top peers</h3>
