@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETFLOW - Communication Map</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'chart-1': '#032430',
+        'chart-2': '#0f766e',
+        'chart-3': '#2563eb',
+        'chart-4': '#d97706',
+        'chart-5': '#dc2626',
+        'chart-6': '#64748b',
+        'light-background': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-surface-secondary': '#f5f5f5',
+        'light-primary': '#000000',
+        'light-on-primary': '#ffffff',
+        'light-on-surface': '#000000',
+        'light-on-surface-muted': '#525252',
+        'light-border': '#d4d4d4',
+        'dark-background': '#0a0a0a',
+        'dark-surface': '#141414',
+        'dark-surface-secondary': '#1f1f1f',
+        'dark-primary': '#ffffff',
+        'dark-on-primary': '#000000',
+        'dark-on-surface': '#ffffff',
+        'dark-on-surface-muted': '#a3a3a3',
+        'dark-border': '#262626',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'drawer-slide': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Slim Left Sidebar -->
+    <aside class="w-[220px] shrink-0 min-h-[1024px] bg-light-surface-secondary dark:bg-dark-surface-secondary border-r border-light-primary/15 dark:border-dark-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Mark -->
+        <div class="h-[52px] px-gutter-md border-b border-light-primary/15 dark:border-dark-border flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbpblwaL4JH8My3f5bYhF05cKUCMS-Pz5ab5a8UtPJo0ODR4cj7jaY1AC3PAmsDGfIGsLNFm0ZwO-PJJNuHg-ylRVyoOcGESZdIV2jcFgjUXxjIxPfRF8z9vZtapiOQRJyz5DqKlqgk7YpCiwK5nEOfiZ1ChAxvdbt5h6Nzz4fkAdViVPq2GrKbsx0jZwNRbr3UOXMho0M7_SrkQM7jh8zgxNXaIczoCyPOV-f22jM-NFZUAlRcb0Kbw" alt="NETFLOW logo" class="w-7 h-7 rounded-full object-contain border border-light-primary/15 dark:border-dark-border shrink-0">
+          <span class="font-mono text-headline-md tracking-tight text-light-on-surface dark:text-dark-on-surface">NETFLOW</span>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="../overview/Overview.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#hosts" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dns</span>
+            <span>Hosts</span>
+          </a>
+          <a href="#protocols" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+            <span>Protocols</span>
+          </a>
+          <a href="#traffic-explorer" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_search</span>
+            <span>Traffic Explorer</span>
+          </a>
+          <a href="../communication-map/CommunicationMap.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+            <span>Communication Map</span>
+          </a>
+          <a href="../data-sources/DataSources.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">database</span>
+            <span>Data Sources</span>
+          </a>
+          <a href="#reports" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span>Reports</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Compact Light/Dark Theme Toggle -->
+      <div class="p-gutter-sm border-t border-light-primary/15 dark:border-dark-border">
+        <div class="flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Theme</span>
+          <button id="theme-toggle" type="button" aria-label="Toggle Light or Dark theme" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm transition-colors duration-state-change hover:border-light-primary/40">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">contrast</span>
+            <span id="theme-label">Light</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Slim Top Utility Bar -->
+      <header class="h-[52px] bg-light-surface dark:bg-dark-surface border-b border-light-primary/15 dark:border-dark-border px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <!-- Active Dataset Selector -->
+          <div class="flex items-center gap-gutter-xs">
+            <label for="dataset-select" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Dataset:</label>
+            <select id="dataset-select" class="bg-light-surface-secondary dark:bg-dark-surface-secondary border border-light-primary/15 dark:border-dark-border rounded px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+              <option value="campus_backbone_2026.csv">campus_backbone_2026.csv</option>
+              <option value="edge_firewall_capture.csv">edge_firewall_capture.csv</option>
+              <option value="lab_subnet_10_4.csv">lab_subnet_10_4.csv</option>
+            </select>
+          </div>
+
+          <!-- Global Filter Chips -->
+          <div class="flex items-center gap-gutter-xs" role="group" aria-label="Global filters">
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>Protocol:</span>
+              <span class="font-mono text-mono-sm">All</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>IP:</span>
+              <span class="font-mono text-mono-sm">Any</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>Time Range:</span>
+              <span class="font-mono text-mono-sm">24h</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>Subnet:</span>
+              <span class="font-mono text-mono-sm">192.168.1.0/24</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Action: Upload CSV -->
+        <!-- COMPONENT: button-primary -->
+        <a href="../data-sources/DataSources.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-lg">Upload CSV</span>
+        </a>
+      </header>
+
+      <!-- Workspace Body: Large Map Canvas + Right-Side Inspector Drawer -->
+      <main class="flex-1 flex min-h-0">
+
+        <!-- Left Graph Canvas Area -->
+        <div class="flex-1 min-w-0 p-page-margin flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Communication Map</h1>
+            <!-- Subtle Banner Label -->
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-secondary dark:bg-dark-surface-secondary border border-light-primary/15 dark:border-dark-border text-light-on-surface-muted dark:text-dark-on-surface-muted font-body text-body-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">info</span>
+              <span>Observed communication only, not physical network topology.</span>
+            </div>
+          </div>
+
+          <!-- Large Clean Graph Canvas -->
+          <div class="flex-1 min-h-[540px] bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md relative flex flex-col justify-between p-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Click any IP node to inspect peer volume</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Line weight: observed GB</span>
+            </div>
+
+            <svg viewBox="0 0 720 480" class="w-full h-[460px] text-light-primary dark:text-dark-primary" role="img" aria-label="Observed IP communication graph">
+              <!-- Weighted Edges -->
+              <line x1="360" y1="240" x2="150" y2="120" class="text-chart-3" stroke="currentColor" stroke-width="5" stroke-opacity="0.8"></line>
+              <line x1="360" y1="240" x2="570" y2="125" class="text-chart-2" stroke="currentColor" stroke-width="3.5" stroke-opacity="0.75"></line>
+              <line x1="360" y1="240" x2="590" y2="335" class="text-chart-4" stroke="currentColor" stroke-width="2.5" stroke-opacity="0.7"></line>
+              <line x1="360" y1="240" x2="145" y2="345" class="text-chart-6" stroke="currentColor" stroke-width="2" stroke-opacity="0.6"></line>
+              <line x1="360" y1="240" x2="360" y2="70" class="text-chart-5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.65"></line>
+              <line x1="150" y1="120" x2="145" y2="345" class="text-chart-6" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"></line>
+              <line x1="570" y1="125" x2="590" y2="335" class="text-chart-6" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"></line>
+
+              <!-- Edge Volume Labels -->
+              <text x="242" y="168" fill="currentColor" fill-opacity="0.85" font-family="JetBrains Mono, monospace" font-size="11">2.41 GB</text>
+              <text x="468" y="170" fill="currentColor" fill-opacity="0.85" font-family="JetBrains Mono, monospace" font-size="11">1.18 GB</text>
+              <text x="485" y="302" fill="currentColor" fill-opacity="0.85" font-family="JetBrains Mono, monospace" font-size="11">0.53 GB</text>
+
+              <!-- Node: 192.168.1.24 (Selected Center Hub) -->
+              <g class="map-node cursor-pointer" data-ip="192.168.1.24" data-label="Core Campus Gateway" data-sent="2.84 GB" data-recv="1.28 GB" data-tcp="52%" data-https="34%" data-udp="14%">
+                <circle cx="360" cy="240" r="24" class="text-chart-1" fill="currentColor"></circle>
+                <circle cx="360" cy="240" r="29" fill="none" class="text-chart-1" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.45"></circle>
+                <text x="360" y="286" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">192.168.1.24</text>
+              </g>
+
+              <!-- Node: 10.4.12.88 -->
+              <g class="map-node cursor-pointer" data-ip="10.4.12.88" data-label="Research Compute Cluster" data-sent="0.92 GB" data-recv="1.02 GB" data-tcp="61%" data-https="29%" data-udp="10%">
+                <circle cx="150" cy="120" r="18" class="fill-light-surface dark:fill-dark-surface text-chart-3" stroke="currentColor" stroke-width="3"></circle>
+                <text x="150" y="156" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12">10.4.12.88</text>
+              </g>
+
+              <!-- Node: 192.168.1.10 -->
+              <g class="map-node cursor-pointer" data-ip="192.168.1.10" data-label="Primary DB Replica" data-sent="1.64 GB" data-recv="1.22 GB" data-tcp="78%" data-https="18%" data-udp="4%">
+                <circle cx="570" cy="125" r="18" class="fill-light-surface dark:fill-dark-surface text-chart-2" stroke="currentColor" stroke-width="3"></circle>
+                <text x="570" y="161" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12">192.168.1.10</text>
+              </g>
+
+              <!-- Node: 172.16.8.14 -->
+              <g class="map-node cursor-pointer" data-ip="172.16.8.14" data-label="Storage NAS Node" data-sent="0.48 GB" data-recv="0.90 GB" data-tcp="84%" data-https="12%" data-udp="4%">
+                <circle cx="590" cy="335" r="15" class="fill-light-surface dark:fill-dark-surface text-chart-4" stroke="currentColor" stroke-width="2.5"></circle>
+                <text x="590" y="368" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12">172.16.8.14</text>
+              </g>
+
+              <!-- Node: 192.168.1.105 -->
+              <g class="map-node cursor-pointer" data-ip="192.168.1.105" data-label="Lab Workstation 04" data-sent="0.34 GB" data-recv="0.58 GB" data-tcp="36%" data-https="48%" data-udp="16%">
+                <circle cx="145" cy="345" r="14" class="fill-light-surface dark:fill-dark-surface text-chart-6" stroke="currentColor" stroke-width="2.5"></circle>
+                <text x="145" y="376" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12">192.168.1.105</text>
+              </g>
+
+              <!-- Node: 192.168.1.1 -->
+              <g class="map-node cursor-pointer" data-ip="192.168.1.1" data-label="Internal DNS Resolver" data-sent="0.18 GB" data-recv="0.24 GB" data-tcp="12%" data-https="8%" data-udp="80%">
+                <circle cx="360" cy="70" r="12" class="fill-light-surface dark:fill-dark-surface text-chart-5" stroke="currentColor" stroke-width="2.5"></circle>
+                <text x="360" y="48" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12">192.168.1.1</text>
+              </g>
+            </svg>
+
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-primary/15 dark:border-dark-border font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              <span>Nodes visible: 6 / 48</span>
+              <span>Threshold: &gt; 250 MB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right-Side Inspector Drawer -->
+        <aside aria-label="Host inspector" class="w-[320px] shrink-0 bg-light-surface dark:bg-dark-surface border-l border-light-primary/15 dark:border-dark-border p-gutter-md flex flex-col gap-gutter-md">
+          <div class="pb-gutter-sm border-b border-light-primary/15 dark:border-dark-border flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Selected host IP</span>
+              <h2 id="inspector-ip" class="font-mono text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">192.168.1.24</h2>
+            </div>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-light-surface-secondary dark:bg-dark-surface-secondary font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">Active</span>
+          </div>
+
+          <!-- Friendly Label Input -->
+          <!-- COMPONENT: input-field-text -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Friendly label</span>
+            <input id="inspector-label-input" type="text" value="Core Campus Gateway" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+          </label>
+
+          <!-- Total Sent / Received Bytes -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="p-gutter-sm rounded border border-light-primary/15 dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Sent</span>
+              <span id="inspector-sent" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">2.84 GB</span>
+            </div>
+            <div class="p-gutter-sm rounded border border-light-primary/15 dark:border-dark-border bg-light-surface-secondary/50 dark:bg-dark-surface-secondary/50 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Received</span>
+              <span id="inspector-recv" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">1.28 GB</span>
+            </div>
+          </div>
+
+          <!-- Top Peers -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Top peers</h3>
+            <ul class="divide-y divide-light-primary/15 dark:divide-dark-border border border-light-primary/15 dark:border-dark-border rounded">
+              <li class="px-gutter-sm py-gutter-xs flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface dark:text-dark-on-surface">10.4.12.88</span>
+                <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">2.41 GB</span>
+              </li>
+              <li class="px-gutter-sm py-gutter-xs flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface dark:text-dark-on-surface">192.168.1.10</span>
+                <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">1.18 GB</span>
+              </li>
+              <li class="px-gutter-sm py-gutter-xs flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                <span class="text-light-on-surface dark:text-dark-on-surface">172.16.8.14</span>
+                <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">0.53 GB</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Protocol Split -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Protocol split</h3>
+            <div class="flex flex-col gap-gutter-xs font-mono text-mono-sm tabular-nums">
+              <div class="flex items-center justify-between">
+                <span class="text-light-on-surface dark:text-dark-on-surface">TCP</span>
+                <span id="inspector-tcp" class="text-light-on-surface-muted dark:text-dark-on-surface-muted">52%</span>
+              </div>
+              <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                <div id="bar-tcp" class="h-full bg-chart-1" style="width: 52%;"></div>
+              </div>
+
+              <div class="flex items-center justify-between mt-gutter-xs">
+                <span class="text-light-on-surface dark:text-dark-on-surface">HTTPS</span>
+                <span id="inspector-https" class="text-light-on-surface-muted dark:text-dark-on-surface-muted">34%</span>
+              </div>
+              <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                <div id="bar-https" class="h-full bg-chart-2" style="width: 34%;"></div>
+              </div>
+
+              <div class="flex items-center justify-between mt-gutter-xs">
+                <span class="text-light-on-surface dark:text-dark-on-surface">UDP</span>
+                <span id="inspector-udp" class="text-light-on-surface-muted dark:text-dark-on-surface-muted">14%</span>
+              </div>
+              <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                <div id="bar-udp" class="h-full bg-chart-3" style="width: 14%;"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('theme-toggle');
+      var label = document.getElementById('theme-label');
+      toggle.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        label.textContent = isDark ? 'Dark' : 'Light';
+      });
+
+      var ipEl = document.getElementById('inspector-ip');
+      var labelInput = document.getElementById('inspector-label-input');
+      var sentEl = document.getElementById('inspector-sent');
+      var recvEl = document.getElementById('inspector-recv');
+      var tcpEl = document.getElementById('inspector-tcp');
+      var httpsEl = document.getElementById('inspector-https');
+      var udpEl = document.getElementById('inspector-udp');
+      var barTcp = document.getElementById('bar-tcp');
+      var barHttps = document.getElementById('bar-https');
+      var barUdp = document.getElementById('bar-udp');
+
+      document.querySelectorAll('.map-node').forEach(function (node) {
+        node.addEventListener('click', function () {
+          ipEl.textContent = node.getAttribute('data-ip');
+          labelInput.value = node.getAttribute('data-label');
+          sentEl.textContent = node.getAttribute('data-sent');
+          recvEl.textContent = node.getAttribute('data-recv');
+          var tcp = node.getAttribute('data-tcp');
+          var https = node.getAttribute('data-https');
+          var udp = node.getAttribute('data-udp');
+          tcpEl.textContent = tcp;
+          httpsEl.textContent = https;
+          udpEl.textContent = udp;
+          barTcp.style.width = tcp;
+          barHttps.style.width = https;
+          barUdp.style.width = udp;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

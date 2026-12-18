@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETFLOW - Overview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'chart-1': '#032430',
+        'chart-2': '#0f766e',
+        'chart-3': '#2563eb',
+        'chart-4': '#d97706',
+        'chart-5': '#dc2626',
+        'chart-6': '#64748b',
+        'light-background': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-surface-secondary': '#f5f5f5',
+        'light-primary': '#000000',
+        'light-on-primary': '#ffffff',
+        'light-on-surface': '#000000',
+        'light-on-surface-muted': '#525252',
+        'light-border': '#d4d4d4',
+        'dark-background': '#0a0a0a',
+        'dark-surface': '#141414',
+        'dark-surface-secondary': '#1f1f1f',
+        'dark-primary': '#ffffff',
+        'dark-on-primary': '#000000',
+        'dark-on-surface': '#ffffff',
+        'dark-on-surface-muted': '#a3a3a3',
+        'dark-border': '#262626',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'drawer-slide': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Slim Left Sidebar -->
+    <aside class="w-[220px] shrink-0 min-h-[1024px] bg-light-surface-secondary dark:bg-dark-surface-secondary border-r border-light-primary/15 dark:border-dark-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Mark -->
+        <div class="h-[52px] px-gutter-md border-b border-light-primary/15 dark:border-dark-border flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbpblwaL4JH8My3f5bYhF05cKUCMS-Pz5ab5a8UtPJo0ODR4cj7jaY1AC3PAmsDGfIGsLNFm0ZwO-PJJNuHg-ylRVyoOcGESZdIV2jcFgjUXxjIxPfRF8z9vZtapiOQRJyz5DqKlqgk7YpCiwK5nEOfiZ1ChAxvdbt5h6Nzz4fkAdViVPq2GrKbsx0jZwNRbr3UOXMho0M7_SrkQM7jh8zgxNXaIczoCyPOV-f22jM-NFZUAlRcb0Kbw" alt="NETFLOW logo" class="w-7 h-7 rounded-full object-contain border border-light-primary/15 dark:border-dark-border shrink-0">
+          <span class="font-mono text-headline-md tracking-tight text-light-on-surface dark:text-dark-on-surface">NETFLOW</span>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="../overview/Overview.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#hosts" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dns</span>
+            <span>Hosts</span>
+          </a>
+          <a href="#protocols" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+            <span>Protocols</span>
+          </a>
+          <a href="#traffic-explorer" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_search</span>
+            <span>Traffic Explorer</span>
+          </a>
+          <a href="../communication-map/CommunicationMap.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+            <span>Communication Map</span>
+          </a>
+          <a href="../data-sources/DataSources.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">database</span>
+            <span>Data Sources</span>
+          </a>
+          <a href="#reports" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-primary/10 dark:hover:bg-dark-primary/10 font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span>Reports</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Compact Light/Dark Theme Toggle -->
+      <div class="p-gutter-sm border-t border-light-primary/15 dark:border-dark-border">
+        <div class="flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Theme</span>
+          <button id="theme-toggle" type="button" aria-label="Toggle Light or Dark theme" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm transition-colors duration-state-change hover:border-light-primary/40">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">contrast</span>
+            <span id="theme-label">Light</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Slim Top Utility Bar -->
+      <header class="h-[52px] bg-light-surface dark:bg-dark-surface border-b border-light-primary/15 dark:border-dark-border px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <!-- Active Dataset Selector -->
+          <div class="flex items-center gap-gutter-xs">
+            <label for="dataset-select" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Dataset:</label>
+            <select id="dataset-select" class="bg-light-surface-secondary dark:bg-dark-surface-secondary border border-light-primary/15 dark:border-dark-border rounded px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+              <option value="campus_backbone_2026.csv">campus_backbone_2026.csv</option>
+              <option value="edge_firewall_capture.csv">edge_firewall_capture.csv</option>
+              <option value="lab_subnet_10_4.csv">lab_subnet_10_4.csv</option>
+            </select>
+          </div>
+
+          <!-- Global Filter Chips -->
+          <div class="flex items-center gap-gutter-xs" role="group" aria-label="Global filters">
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>Protocol:</span>
+              <span class="font-mono text-mono-sm">All</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>IP:</span>
+              <span class="font-mono text-mono-sm">Any</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>Time Range:</span>
+              <span class="font-mono text-mono-sm">24h</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-primary/15 dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+              <span>Subnet:</span>
+              <span class="font-mono text-mono-sm">192.168.1.0/24</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Action: Upload CSV -->
+        <!-- COMPONENT: button-primary -->
+        <a href="../data-sources/DataSources.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-lg">Upload CSV</span>
+        </a>
+      </header>
+
+      <!-- Workspace Body -->
+      <main class="p-page-margin flex flex-col gap-gutter-md">
+
+        <!-- Page Header + Subtle Sub-row Summary -->
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Overview</h1>
+          <div class="flex items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+            <span>Total Flows: <strong class="text-light-on-surface dark:text-dark-on-surface font-medium">184,920</strong></span>
+            <span>/</span>
+            <span>Average Rate: <strong class="text-light-on-surface dark:text-dark-on-surface font-medium">34.2 Mbps</strong></span>
+          </div>
+        </div>
+
+        <!-- 4 Compact KPI Cards in a Single Row -->
+        <section aria-label="Key telemetry metrics" class="grid grid-cols-4 gap-gutter-md items-stretch">
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Total Traffic</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">CSV</span>
+            </header>
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">12.84 GB</p>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Active Hosts</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">IPv4</span>
+            </header>
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">48</p>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Total Packets</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">PKT</span>
+            </header>
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">2.4M</p>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Peak Rate</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">MAX</span>
+            </header>
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">86 Mbps</p>
+          </article>
+        </section>
+
+        <!-- Main Full-Width Card: Traffic over time (Mbps) -->
+        <section aria-label="Traffic over time" class="bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-baseline gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Traffic over time (Mbps)</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">14:00 to 16:00 UTC</span>
+            </div>
+            <div class="inline-flex items-center rounded border border-light-primary/15 dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary p-gutter-xs" role="group" aria-label="Time range granularity">
+              <button type="button" data-range="1m" class="range-btn px-gutter-sm py-gutter-xs rounded-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change">1m</button>
+              <button type="button" data-range="5m" class="range-btn px-gutter-sm py-gutter-xs rounded-sm font-mono text-mono-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change" aria-pressed="true">5m</button>
+              <button type="button" data-range="1h" class="range-btn px-gutter-sm py-gutter-xs rounded-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change">1h</button>
+              <button type="button" data-range="All" class="range-btn px-gutter-sm py-gutter-xs rounded-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change">All</button>
+            </div>
+          </div>
+
+          <!-- Clean SVG Line/Area Chart (#032430 stroke, subtle horizontal gridlines) -->
+          <div class="w-full overflow-hidden">
+            <svg id="traffic-chart" viewBox="0 0 960 210" class="w-full h-[210px] text-light-primary dark:text-dark-primary" role="img" aria-label="Traffic throughput over time in Mbps">
+              <!-- Horizontal Gridlines (15% opacity) -->
+              <line x1="48" y1="20" x2="948" y2="20" stroke="currentColor" stroke-opacity="0.15" stroke-width="1"></line>
+              <line x1="48" y1="60" x2="948" y2="60" stroke="currentColor" stroke-opacity="0.15" stroke-width="1"></line>
+              <line x1="48" y1="100" x2="948" y2="100" stroke="currentColor" stroke-opacity="0.15" stroke-width="1"></line>
+              <line x1="48" y1="140" x2="948" y2="140" stroke="currentColor" stroke-opacity="0.15" stroke-width="1"></line>
+              <line x1="48" y1="180" x2="948" y2="180" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line>
+
+              <!-- Y-Axis Labels -->
+              <text x="38" y="24" text-anchor="end" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">100</text>
+              <text x="38" y="64" text-anchor="end" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">75</text>
+              <text x="38" y="104" text-anchor="end" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">50</text>
+              <text x="38" y="144" text-anchor="end" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">25</text>
+              <text x="38" y="184" text-anchor="end" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">0</text>
+
+              <!-- Flat Area Fill (no gradients) -->
+              <polygon id="chart-area" class="text-chart-3" fill="currentColor" fill-opacity="0.10" points="48,180 48,136 93,128 138,142 183,115 228,122 273,92 318,104 363,76 408,42 453,68 498,84 543,54 588,72 633,96 678,88 723,112 768,100 813,118 858,94 903,108 948,124 948,180"></polygon>
+
+              <!-- Line Stroke -->
+              <polyline id="chart-line" class="text-chart-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="48,136 93,128 138,142 183,115 228,122 273,92 318,104 363,76 408,42 453,68 498,84 543,54 588,72 633,96 678,88 723,112 768,100 813,118 858,94 903,108 948,124"></polyline>
+
+              <!-- Peak Marker -->
+              <circle cx="408" cy="42" r="4" class="text-chart-5" fill="currentColor"></circle>
+              <text x="418" y="39" class="text-chart-5" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Peak: 86 Mbps</text>
+
+              <!-- X-Axis Labels -->
+              <text x="48" y="200" text-anchor="start" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">14:00</text>
+              <text x="273" y="200" text-anchor="middle" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">14:30</text>
+              <text x="498" y="200" text-anchor="middle" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">15:00</text>
+              <text x="723" y="200" text-anchor="middle" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">15:30</text>
+              <text x="948" y="200" text-anchor="end" fill="currentColor" fill-opacity="0.65" font-family="JetBrains Mono, monospace" font-size="11">16:00</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Two-Column Grid: Protocol Distribution & Top Consumers -->
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+
+          <!-- Left Card: Protocol distribution -->
+          <section aria-label="Protocol distribution" class="bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-baseline justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Protocol distribution</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">12.84 GB total</span>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface font-medium"><span class="w-2 h-2 rounded-sm bg-chart-1 inline-block" aria-hidden="true"></span>TCP</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">44.2% / 5.68 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-1" style="width: 44.2%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface font-medium"><span class="w-2 h-2 rounded-sm bg-chart-2 inline-block" aria-hidden="true"></span>HTTPS</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">28.6% / 3.67 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-2" style="width: 28.6%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface font-medium"><span class="w-2 h-2 rounded-sm bg-chart-3 inline-block" aria-hidden="true"></span>UDP</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">16.4% / 2.11 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-3" style="width: 16.4%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface font-medium"><span class="w-2 h-2 rounded-sm bg-chart-4 inline-block" aria-hidden="true"></span>DNS</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">5.1% / 655 MB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-4" style="width: 5.1%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface font-medium"><span class="w-2 h-2 rounded-sm bg-chart-5 inline-block" aria-hidden="true"></span>ICMP</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">3.2% / 411 MB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-5" style="width: 3.2%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="inline-flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface font-medium"><span class="w-2 h-2 rounded-sm bg-chart-6 inline-block" aria-hidden="true"></span>Other</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">2.5% / 321 MB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-6" style="width: 2.5%;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Card: Top consumers (GB) -->
+          <section aria-label="Top consumers" class="bg-light-surface dark:bg-dark-surface border border-light-primary/15 dark:border-dark-border rounded-md p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-baseline justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Top consumers (GB)</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Top 5 hosts</span>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="text-light-on-surface dark:text-dark-on-surface font-medium">192.168.1.24</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">4.12 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-1" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="text-light-on-surface dark:text-dark-on-surface font-medium">192.168.1.10</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">2.86 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-2" style="width: 69.4%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="text-light-on-surface dark:text-dark-on-surface font-medium">10.4.12.88</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">1.94 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-3" style="width: 47.1%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="text-light-on-surface dark:text-dark-on-surface font-medium">172.16.8.14</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">1.38 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-4" style="width: 33.5%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="text-light-on-surface dark:text-dark-on-surface font-medium">192.168.1.105</span>
+                  <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">0.92 GB</span>
+                </div>
+                <div class="w-full h-2 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                  <div class="h-full bg-chart-6" style="width: 22.3%;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom Compact Table: Recent flows -->
+        <section aria-label="Recent flows" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-baseline justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Recent flows</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Showing latest 5 records</span>
+          </div>
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto border border-light-primary/15 dark:border-dark-border rounded-md bg-light-surface dark:bg-dark-surface">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-secondary dark:bg-dark-surface-secondary border-b border-light-primary/15 dark:border-dark-border">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="label-md">Source IP</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="label-md">Destination IP</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface"><span data-design-text-token="label-md">Protocol</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-right"><span data-design-text-token="label-md">Port</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-right"><span data-design-text-token="label-md">Packets</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-right"><span data-design-text-token="label-md">Bytes</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-right"><span data-design-text-token="label-md">Duration</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-primary/15 dark:divide-dark-border">
+                <tr class="hover:bg-light-surface-secondary/50 dark:hover:bg-dark-surface-secondary/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">192.168.1.24</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">10.4.12.88</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">HTTPS</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">443</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">14,820</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">48.2 MB</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-right tabular-nums">12.40s</td>
+                </tr>
+                <tr class="hover:bg-light-surface-secondary/50 dark:hover:bg-dark-surface-secondary/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">192.168.1.10</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">172.16.8.14</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">TCP</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">5432</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">9,412</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">18.7 MB</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-right tabular-nums">4.18s</td>
+                </tr>
+                <tr class="hover:bg-light-surface-secondary/50 dark:hover:bg-dark-surface-secondary/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">192.168.1.105</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">192.168.1.1</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">DNS</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">53</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">64</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">8.4 KB</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-right tabular-nums">0.04s</td>
+                </tr>
+                <tr class="hover:bg-light-surface-secondary/50 dark:hover:bg-dark-surface-secondary/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">10.4.12.88</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">192.168.1.42</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">UDP</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">51820</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">3,290</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">4.1 MB</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-right tabular-nums">2.85s</td>
+                </tr>
+                <tr class="hover:bg-light-surface-secondary/50 dark:hover:bg-dark-surface-secondary/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">192.168.1.24</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">172.16.8.14</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">ICMP</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-right tabular-nums">0</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">12</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">1.1 KB</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-right tabular-nums">0.02s</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('theme-toggle');
+      var label = document.getElementById('theme-label');
+      toggle.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        label.textContent = isDark ? 'Dark' : 'Light';
+      });
+
+      var series = {
+        '1m': '48,144 93,138 138,132 183,120 228,118 273,96 318,88 363,64 408,42 453,58 498,74 543,66 588,82 633,90 678,78 723,102 768,94 813,110 858,104 903,112 948,118',
+        '5m': '48,136 93,128 138,142 183,115 228,122 273,92 318,104 363,76 408,42 453,68 498,84 543,54 588,72 633,96 678,88 723,112 768,100 813,118 858,94 903,108 948,124',
+        '1h': '48,150 93,146 138,134 183,128 228,112 273,104 318,96 363,80 408,54 453,64 498,78 543,72 588,86 633,92 678,98 723,106 768,114 813,122 858,116 903,120 948,128',
+        'All': '48,156 93,148 138,140 183,132 228,124 273,110 318,100 363,88 408,48 453,70 498,82 543,68 588,80 633,94 678,92 723,108 768,104 813,114 858,108 903,116 948,122'
+      };
+      var line = document.getElementById('chart-line');
+      var area = document.getElementById('chart-area');
+      var buttons = document.querySelectorAll('.range-btn');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-range');
+          var pts = series[key];
+          if (pts) {
+            line.setAttribute('points', pts);
+            area.setAttribute('points', '48,180 ' + pts + ' 948,180');
+          }
+          buttons.forEach(function (b) {
+            b.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+            b.classList.add('text-light-on-surface', 'dark:text-dark-on-surface');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+          btn.classList.remove('text-light-on-surface', 'dark:text-dark-on-surface');
+          btn.setAttribute('aria-pressed', 'true');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
