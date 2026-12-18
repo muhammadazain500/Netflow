@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
-import { useNetflowStore, selectFilteredFlows } from '../store/useNetflowStore';
+import { useNetflowStore, useFilteredFlows } from '../store/useNetflowStore';
 import { avgPacketSize, rateMbps } from '../engine/analytics';
 import type { Flow } from '../engine/types';
 import {
@@ -17,7 +17,7 @@ type SortField = 'start' | 'srcIp' | 'dstIp' | 'protocol' | 'packets' | 'bytes' 
 const PAGE_SIZE = 25;
 
 export function TrafficExplorerPage() {
-  const filteredFlows = useNetflowStore(selectFilteredFlows);
+  const filteredFlows = useFilteredFlows();
   const hostLabels = useNetflowStore((s) => s.hostLabels);
 
   const [query, setQuery] = useState('');

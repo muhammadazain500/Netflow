@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
 import { Info } from 'lucide-react';
-import { useNetflowStore, selectFilteredFlows } from '../store/useNetflowStore';
+import { useNetflowStore, useFilteredFlows } from '../store/useNetflowStore';
 import { computeGraph, computeHosts, type GraphEdge } from '../engine/analytics';
 import {
   CHART_BG_CLASSES,
@@ -20,7 +20,7 @@ type Selection =
   | null;
 
 export function CommunicationMapPage() {
-  const filteredFlows = useNetflowStore(selectFilteredFlows);
+  const filteredFlows = useFilteredFlows();
   const filters = useNetflowStore((s) => s.filters);
   const hostLabels = useNetflowStore((s) => s.hostLabels);
   const setHostLabel = useNetflowStore((s) => s.setHostLabel);

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpDown, Search, X, Pencil, Check } from 'lucide-react';
-import { useNetflowStore, selectFilteredFlows } from '../store/useNetflowStore';
+import { useNetflowStore, useFilteredFlows } from '../store/useNetflowStore';
 import { computeHosts, type HostSummary } from '../engine/analytics';
 import {
   CHART_BG_CLASSES,
@@ -14,7 +14,7 @@ import { EmptyState } from '../components/EmptyState';
 type SortField = 'ip' | 'sentBytes' | 'recvBytes' | 'totalBytes' | 'flows' | 'topProtocol' | 'firstSeen' | 'lastSeen';
 
 export function HostsPage() {
-  const filteredFlows = useNetflowStore(selectFilteredFlows);
+  const filteredFlows = useFilteredFlows();
   const filters = useNetflowStore((s) => s.filters);
   const hostLabels = useNetflowStore((s) => s.hostLabels);
   const setHostLabel = useNetflowStore((s) => s.setHostLabel);

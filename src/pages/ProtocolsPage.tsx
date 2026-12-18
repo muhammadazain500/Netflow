@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Lock } from 'lucide-react';
 import type { EChartsCoreOption } from 'echarts/core';
-import { useNetflowStore, selectFilteredFlows } from '../store/useNetflowStore';
+import { useNetflowStore, useFilteredFlows } from '../store/useNetflowStore';
 import {
   autoBinSeconds,
   buildTimeBins,
@@ -20,7 +20,7 @@ import { EChart } from '../components/EChart';
 import { EmptyState } from '../components/EmptyState';
 
 export function ProtocolsPage() {
-  const filteredFlows = useNetflowStore(selectFilteredFlows);
+  const filteredFlows = useFilteredFlows();
   const theme = useNetflowStore((s) => s.theme);
 
   const protocols = useMemo(() => computeProtocols(filteredFlows), [filteredFlows]);

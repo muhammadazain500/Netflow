@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Download, Printer } from 'lucide-react';
-import { useNetflowStore, selectActiveDataset, selectFilteredFlows } from '../store/useNetflowStore';
+import { useNetflowStore, selectActiveDataset, useFilteredFlows } from '../store/useNetflowStore';
 import {
   autoBinSeconds,
   buildTimeBins,
@@ -27,7 +27,7 @@ import { EmptyState } from '../components/EmptyState';
 
 export function ReportsPage() {
   const activeDataset = useNetflowStore(selectActiveDataset);
-  const filteredFlows = useNetflowStore(selectFilteredFlows);
+  const filteredFlows = useFilteredFlows();
   const filters = useNetflowStore((s) => s.filters);
   const hostLabels = useNetflowStore((s) => s.hostLabels);
 

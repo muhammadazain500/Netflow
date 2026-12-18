@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import type { EChartsCoreOption } from 'echarts/core';
-import { useNetflowStore, selectActiveDataset, selectFilteredFlows } from '../store/useNetflowStore';
+import { useNetflowStore, selectActiveDataset, useFilteredFlows } from '../store/useNetflowStore';
 import {
   autoBinSeconds,
   buildTimeBins,
@@ -33,7 +33,7 @@ const GRANULARITY_SECONDS: Record<Exclude<Granularity, 'All'>, number> = {
 
 export function OverviewPage() {
   const activeDataset = useNetflowStore(selectActiveDataset);
-  const filteredFlows = useNetflowStore(selectFilteredFlows);
+  const filteredFlows = useFilteredFlows();
   const filters = useNetflowStore((s) => s.filters);
   const hostLabels = useNetflowStore((s) => s.hostLabels);
   const theme = useNetflowStore((s) => s.theme);

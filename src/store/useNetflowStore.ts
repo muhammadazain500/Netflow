@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
-import type { Dataset, Filters } from '../engine/types';
+import type { Dataset, Filters, Flow } from '../engine/types';
 import { buildSampleUniversityDataset, SAMPLE_HOST_LABELS } from '../engine/sampleData';
 import { filterFlows } from '../engine/analytics';
 import { RFC1918 } from '../engine/ip';
@@ -143,14 +144,15 @@ export const useNetflowStore = create<NetflowState>((set, get) => ({
   },
 }));
 
-/** Convenience helper to retrieve the active dataset and its globally filtered flows. */
+/** Convenience selector for the active dataset (returns stable object reference). */
 export function selectActiveDataset(state: NetflowState): Dataset | null {
   if (!state.activeDatasetId) return null;
   return state.datasets.find((d) => d.id === state.activeDatasetId) ?? null;
 }
 
-export function selectFilteredFlows(state: NetflowState) {
-  const ds = selectActiveDataset(state);
-  if (!ds) return [];
-  return filterFlows(ds.flows, state.filters);
+/** Memoized hook returning globally filtered flows without triggering Zustand v5 snapshot loops. */
+export function useFilteredFlows(): Flow[] {
+  const ds = useNetflowStore(selectActiveDataset);
+  const filters = useNetflowStore((s) => s.filters);
+  return useMemo(() => (ds ? filterFlows(ds.flows, filters) : []), [ds, filters]);
 }
